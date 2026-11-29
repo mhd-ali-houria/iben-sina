@@ -227,7 +227,7 @@ def render(language, page, origin):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{escape(title)}</title>
   <meta name="description" content="{escape(description)}">
-  <meta name="theme-color" content="#f8f9f4">
+  <meta name="theme-color" content="#d4e2ef">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="{locale}">
   <meta property="og:title" content="{escape(title)}">
