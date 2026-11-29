@@ -1,6 +1,6 @@
 # Iben Sena Language Institute
 
-A responsive static website with English, Arabic (RTL), and German versions of the landing, about, FAQ, contact, and privacy pages.
+A responsive static website with landing, contact, and privacy pages in English, Arabic (RTL), and German. About and FAQ are sections of the landing page. Their former URLs redirect to the corresponding sections.
 
 ## Preview and upload
 

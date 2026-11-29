@@ -8,7 +8,9 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 CONTENT = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
-PAGES = ("home", "about", "faq", "contact", "privacy")
+PAGES = ("home", "contact", "privacy")
+HOME_SECTIONS = ("about", "faq")
+NAV_ITEMS = ("home", *HOME_SECTIONS, "contact", "privacy")
 LANGUAGES = {"en": "English", "ar": "العربية", "de": "Deutsch"}
 EMAIL = "ibensena1@gmail.com"
 WHATSAPP = "https://wa.me/963988098416"
@@ -67,6 +69,9 @@ def render(language, page, origin):
     description = t["descriptions"][index]
 
     def href(target, lang=language):
+        if target in HOME_SECTIONS:
+            home = "" if page == "home" and lang == language else links_to(language, page, lang, "home")
+            return f"{home}#{target}"
         return links_to(language, page, lang, target)
 
     def brand():
@@ -82,7 +87,7 @@ def render(language, page, origin):
     def nav_items(pages):
         return "".join(
             f'<a href="{href(key)}"{current("page" if key == page else "")}>'
-            f'{t["nav"][PAGES.index(key)]}</a>' for key in pages
+            f'{t["nav"][NAV_ITEMS.index(key)]}</a>' for key in pages
         )
 
     lang_links = "".join(
@@ -170,23 +175,12 @@ def render(language, page, origin):
           <div class="section-heading"><p class="eyebrow">{t["whyTag"]}</p><h2>{t["whyHeading"]}</h2>
           <p class="lead section-lead">{t["whyCopy"]}</p></div><div class="values">{value_cards()}</div>
         </div></section>
-        <section class="about-band"><div class="shell about-grid"><div><p class="eyebrow">{t["aboutTag"]}</p><h2>{t["aboutHeading"]}</h2></div>
-          <div><p>{t["aboutCopy"]}</p>{button("explore", href("about"), style="light")}</div></div></section>
+        <section id="about" class="about-band" tabindex="-1"><div class="shell about-grid"><div><p class="eyebrow">{t["aboutTag"]}</p><h2>{t["aboutHeading"]}</h2></div>
+          <div><p>{t["aboutCopy"]}</p><p>{t["aboutExtra"]}</p>{button("placement", WHATSAPP, "wa", "white")}</div></div></section>
         {visit()}
-        <section class="section faq-section"><div class="shell faq-grid">
+        <section id="faq" class="section faq-section" tabindex="-1"><div class="shell faq-grid">
           <div><p class="eyebrow">{t["faqTag"]}</p><h2>{t["faqHeading"]}</h2></div><div class="questions">{faq()}</div>
         </div></section>{contact_cta()}'''
-    elif page == "about":
-        body = f'''{intro("aboutTag", "aboutHeading", "aboutCopy")}
-          <section class="section approach"><div class="shell"><p class="eyebrow">{t["whyTag"]}</p><h2>{t["whyHeading"]}</h2>
-          <p class="lead section-lead">{t["whyCopy"]}</p><div class="values">{value_cards()}</div></div></section>
-          <section class="section faq-section"><div class="shell placement"><p class="lead">{t["aboutExtra"]}</p>
-          {button("placement", WHATSAPP, "wa")}</div></section>
-          {contact_cta()}'''
-    elif page == "faq":
-        body = f'''{intro("faqTag", "faqHeading")}
-          <section class="section faq-section"><div class="shell"><div class="questions narrow">{faq()}</div></div></section>
-          {contact_cta()}'''
     elif page == "contact":
         body = f'''{intro("contactTag", "contactHeading", "contactCopy")}
           <section class="section inquiry" id="inquiry"><div class="shell inquiry-grid">
@@ -259,23 +253,41 @@ def render(language, page, origin):
   <a class="skip" href="#main">{t["skip"]}</a>
   <header class="site-header"><div class="shell header-inner">
     {brand()}
-    <nav class="desktop-nav" aria-label="{t["menu"]}">{nav_items(PAGES[:4])}</nav>
+    <nav class="desktop-nav" aria-label="{t["menu"]}">{nav_items(NAV_ITEMS[:-1])}</nav>
     <div class="header-controls">{language_switch}{button("start", href("contact"), style="header-cta")}
       <details class="mobile-menu"><summary aria-label="{t["menu"]}">{icon("menu")}</summary>
-        <nav aria-label="{t["menu"]}">{nav_items(PAGES[:4])}</nav>
+        <nav aria-label="{t["menu"]}">{nav_items(NAV_ITEMS[:-1])}</nav>
       </details>
     </div>
   </div></header>
   <main id="main" tabindex="-1">{body}</main>
   <footer class="footer"><div class="shell">
     <div class="footer-top"><div>{brand()}<p>{t["footerCopy"]}</p></div>
-      <nav aria-label="{t["menu"]}">{nav_items(PAGES[1:])}</nav>
+      <nav aria-label="{t["menu"]}">{nav_items(NAV_ITEMS[1:])}</nav>
       <a class="social" href="{FACEBOOK}" aria-label="{t["social"]}"><span aria-hidden="true">f</span>{t["follow"]}</a>
     </div>
     <div class="footer-bottom"><span>© <span data-year>2026</span> {t["brand"]}</span><a dir="ltr" href="mailto:{EMAIL}">{EMAIL}</a></div>
   </div></footer>
   <a class="whatsapp-float" href="{WHATSAPP}" aria-label="{t["whatsapp"]}" title="{t["whatsapp"]}">{icon("wa")}</a>
 </body>
+</html>
+'''
+
+
+def section_redirect(language, section):
+    direction = "rtl" if language == "ar" else "ltr"
+    label = escape(CONTENT[language]["nav"][NAV_ITEMS.index(section)])
+    destination = f'{links_to(language, section, language, "home")}#{section}'
+    return f'''<!doctype html>
+<html lang="{language}" dir="{direction}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url={destination}">
+  <title>{label}</title>
+</head>
+<body><main><p><a href="{destination}">{label}</a></p></main></body>
 </html>
 '''
 
@@ -289,6 +301,10 @@ def main():
             folder = DIST / route(language, page)
             folder.mkdir(parents=True, exist_ok=True)
             (folder / "index.html").write_text(render(language, page, args.origin.rstrip("/")), encoding="utf-8")
+        for section in HOME_SECTIONS:
+            folder = DIST / route(language, section)
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "index.html").write_text(section_redirect(language, section), encoding="utf-8")
 
 
 if __name__ == "__main__":

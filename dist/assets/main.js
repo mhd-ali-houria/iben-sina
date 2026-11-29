@@ -10,6 +10,7 @@ function readLanguage() {
 
 document.querySelectorAll("[data-language]").forEach((link) => {
   link.addEventListener("click", () => {
+    link.hash = location.hash;
     try {
       localStorage.setItem(preferenceKey, link.dataset.language);
     } catch {
@@ -40,7 +41,7 @@ menus.forEach((menu) => {
 });
 document.addEventListener("click", (event) => {
   menus.forEach((menu) => {
-    if (!menu.contains(event.target)) menu.open = false;
+    if (!menu.contains(event.target) || event.target.closest("a")) menu.open = false;
   });
 });
 document.addEventListener("keydown", (event) => {

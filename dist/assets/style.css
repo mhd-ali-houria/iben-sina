@@ -100,11 +100,9 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
 .primary:hover, .header-cta:hover { background: var(--primary-hover); }
 .outline { color: var(--primary); border-color: var(--line); background: rgb(255 255 255 / 40%); }
 .outline:hover { background: var(--white); border-color: var(--primary); }
-.light { color: var(--white); border-color: rgb(255 255 255 / 36%); }
-.light:hover { background: rgb(255 255 255 / 12%); }
 .white { color: var(--primary); background: var(--white); }
 .white:hover { background: var(--tint); }
-:dir(rtl) .primary svg, :dir(rtl) .header-cta svg, :dir(rtl) .light svg { transform: scaleX(-1); }
+:dir(rtl) .primary svg, :dir(rtl) .header-cta svg { transform: scaleX(-1); }
 :dir(rtl) .primary svg:has(path[d^="M21"]) { transform: none; }
 
 .hero-image { position: relative; isolation: isolate; overflow: hidden; min-block-size: 17rem; aspect-ratio: 1.2; border-radius: var(--radius-image); background: var(--tint); box-shadow: var(--shadow); }
@@ -137,6 +135,7 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
 .about-band { padding-block: var(--s8); background: var(--night); color: var(--white); }
 .about-grid { display: grid; align-items: center; gap: var(--s5); }
 .about-grid p, .about-grid .eyebrow { color: var(--night-muted); }
+.about-grid p + p { margin-block-start: var(--s3); }
 .about-grid .button { margin-block-start: var(--s5); }
 
 .branch-grid { display: grid; gap: var(--s4); margin-block-start: var(--s6); }
@@ -153,7 +152,6 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
 .faq-section { background: var(--tint); }
 .faq-grid, .inquiry-grid { display: grid; align-items: start; gap: var(--s5); }
 .questions { display: grid; gap: var(--s2); }
-.narrow { max-inline-size: 48rem; margin-inline: auto; }
 .faq-item { padding-inline: var(--s4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
 .faq-item summary { display: flex; justify-content: space-between; gap: var(--s3); align-items: center; padding-block: var(--s4); font-weight: 700; }
 .faq-item summary svg { color: var(--primary); transition: transform var(--ease); }
@@ -168,8 +166,6 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
 .page-intro { background: var(--tint); padding-block: var(--s8); }
 .page-intro h1 { font-size: clamp(2.64rem, 6vw, 5.25rem); max-inline-size: 19ch; }
 .page-intro .lead { max-inline-size: 43rem; margin-block-start: var(--s4); }
-.placement { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); }
-.placement .lead { max-inline-size: 36rem; }
 .inquiry { border-block-end: 1px solid var(--line); }
 .contact-lines { display: grid; justify-items: start; gap: var(--s3); margin-block-start: var(--s5); }
 .contact-lines a { display: flex; align-items: center; gap: var(--s2); text-underline-offset: .18em; overflow-wrap: anywhere; }

@@ -1,8 +1,8 @@
 {
   "en": {
     "brand": "Iben Sena", "brandSub": "LANGUAGE INSTITUTE", "skip": "Skip to content", "nav": ["Home", "About", "FAQ", "Contact", "Privacy"], "language": "Language", "menu": "Open navigation",
-    "titles": ["German Language Institute in Damascus", "About the Institute", "Frequently Asked Questions", "Contact and Directions", "Privacy"],
-    "descriptions": ["Iben Sena is a specialist German language institute in Mezzeh, Damascus, with in-person and online learning and Goethe and ÖSD exam preparation.", "Get to know Iben Sena Language Institute and its approach to German language learning in Damascus and online.", "Find answers about course schedules, certificates, enrollment, payment, and placement at Iben Sena Language Institute in Damascus.", "Find both Iben Sena Language Institute locations in Damascus with Google Maps directions. Contact the institute by phone, WhatsApp or email.", "Learn how the Iben Sena Language Institute website handles language preferences, contact details and external services."],
+    "titles": ["German Language Institute in Damascus", "Contact and Directions", "Privacy"],
+    "descriptions": ["Iben Sena is a specialist German language institute in Mezzeh, Damascus, with in-person and online learning and Goethe and ÖSD exam preparation.", "Find both Iben Sena Language Institute locations in Damascus with Google Maps directions. Contact the institute by phone, WhatsApp or email.", "Learn how the Iben Sena Language Institute website handles language preferences, contact details and external services."],
     "locationTag": "DAMASCUS, SYRIA", "heroStart": "Your way", "heroEnd": "to Germany.", "heroCopy": "Learn German with a specialist language institute in Damascus. Build the confidence to take your next step toward studying, working, or living in Germany.",
     "start": "Get started", "explore": "Explore the institute", "photoAlt": "Illustrative view of Berlin Cathedral on the banks of the Spree", "photoPlace": "Berlin, Germany", "photoCaption": "The Spree, Museum Island",
     "facts": [["15+ years", "Teaching German"], ["In person & online", "Learn from Damascus or at home"], ["Goethe & ÖSD", "Exam preparation"]],
@@ -24,8 +24,8 @@
   },
   "ar": {
     "brand": "ابن سينا", "brandSub": "معهد للغات", "skip": "انتقل إلى المحتوى", "nav": ["الرئيسية", "عن المعهد", "الأسئلة الشائعة", "تواصل معنا", "الخصوصية"], "language": "اللغة", "menu": "فتح قائمة التنقل",
-    "titles": ["معهد لتعلّم اللغة الألمانية في دمشق", "عن المعهد", "الأسئلة الشائعة", "التواصل والوصول إلى المعهد", "الخصوصية"],
-    "descriptions": ["معهد ابن سينا للغات في المزة بدمشق متخصص في تعليم الألمانية حضورياً وعبر الإنترنت والتحضير لامتحانات غوته وÖSD.", "تعرّف على معهد ابن سينا للغات وطريقته في تعليم الألمانية في دمشق وعبر الإنترنت.", "إجابات عن مواعيد الدورات والشهادات والتسجيل والدفع وتحديد المستوى في معهد ابن سينا للغات في دمشق.", "تعرّف على موقعي معهد ابن سينا للغات في دمشق وكيفية الوصول إليهما. تواصل معنا عبر الهاتف أو واتساب أو البريد الإلكتروني.", "تعرّف على كيفية تعامل موقع معهد ابن سينا مع تفضيلات اللغة وبيانات التواصل والخدمات الخارجية."],
+    "titles": ["معهد لتعلّم اللغة الألمانية في دمشق", "التواصل والوصول إلى المعهد", "الخصوصية"],
+    "descriptions": ["معهد ابن سينا للغات في المزة بدمشق متخصص في تعليم الألمانية حضورياً وعبر الإنترنت والتحضير لامتحانات غوته وÖSD.", "تعرّف على موقعي معهد ابن سينا للغات في دمشق وكيفية الوصول إليهما. تواصل معنا عبر الهاتف أو واتساب أو البريد الإلكتروني.", "تعرّف على كيفية تعامل موقع معهد ابن سينا مع تفضيلات اللغة وبيانات التواصل والخدمات الخارجية."],
     "locationTag": "دمشق، سوريا", "heroStart": "طريقك", "heroEnd": "إلى ألمانيا.", "heroCopy": "تعلّم الألمانية في معهد متخصص بدمشق، واكتسب الثقة لتخطو خطوتك التالية نحو الدراسة أو العمل أو العيش في ألمانيا.",
     "start": "ابدأ الآن", "explore": "تعرّف على المعهد", "photoAlt": "صورة توضيحية لكاتدرائية برلين على ضفاف نهر شبريه", "photoPlace": "برلين، ألمانيا", "photoCaption": "نهر شبريه، جزيرة المتاحف",
     "facts": [["أكثر من ١٥ عاماً", "في تعليم الألمانية"], ["حضورياً وعبر الإنترنت", "تعلّم في دمشق أو من المنزل"], ["غوته وÖSD", "التحضير للامتحانات"]],
@@ -47,8 +47,8 @@
   },
   "de": {
     "brand": "Iben Sena", "brandSub": "SPRACHINSTITUT", "skip": "Zum Inhalt springen", "nav": ["Startseite", "Über uns", "FAQ", "Kontakt", "Datenschutz"], "language": "Sprache", "menu": "Menü öffnen",
-    "titles": ["Sprachinstitut für Deutsch in Damaskus", "Über das Institut", "Häufig gestellte Fragen", "Kontakt und Anfahrt", "Datenschutz"],
-    "descriptions": ["Iben Sena in Mezzeh, Damaskus, ist auf Deutschunterricht vor Ort und online sowie auf die Vorbereitung auf Goethe- und ÖSD-Prüfungen spezialisiert.", "Lernen Sie das Sprachinstitut Iben Sena und seinen Ansatz für Deutschunterricht in Damaskus und online kennen.", "Antworten zu Kurszeiten, Bescheinigungen, Anmeldung, Zahlung und Einstufung am Sprachinstitut Iben Sena in Damaskus.", "Finden Sie beide Standorte des Sprachinstituts Iben Sena in Damaskus und erreichen Sie uns per Telefon, WhatsApp oder E-Mail.", "Erfahren Sie, wie die Website von Iben Sena mit der Sprachwahl, Kontaktdaten und externen Diensten umgeht."],
+    "titles": ["Sprachinstitut für Deutsch in Damaskus", "Kontakt und Anfahrt", "Datenschutz"],
+    "descriptions": ["Iben Sena in Mezzeh, Damaskus, ist auf Deutschunterricht vor Ort und online sowie auf die Vorbereitung auf Goethe- und ÖSD-Prüfungen spezialisiert.", "Finden Sie beide Standorte des Sprachinstituts Iben Sena in Damaskus und erreichen Sie uns per Telefon, WhatsApp oder E-Mail.", "Erfahren Sie, wie die Website von Iben Sena mit der Sprachwahl, Kontaktdaten und externen Diensten umgeht."],
     "locationTag": "DAMASKUS, SYRIEN", "heroStart": "Ihr Weg", "heroEnd": "nach Deutschland.", "heroCopy": "Lernen Sie Deutsch an einem spezialisierten Sprachinstitut in Damaskus. Gewinnen Sie Sicherheit für Ihren nächsten Schritt zum Studium, zur Arbeit oder zum Leben in Deutschland.",
     "start": "Jetzt anfragen", "explore": "Das Institut entdecken", "photoAlt": "Illustrative Ansicht des Berliner Doms am Ufer der Spree", "photoPlace": "Berlin, Deutschland", "photoCaption": "Die Spree, Museumsinsel",
     "facts": [["Über 15 Jahre", "Erfahrung im Deutschunterricht"], ["Vor Ort & online", "In Damaskus oder von zu Hause"], ["Goethe & ÖSD", "Prüfungsvorbereitung"]],
