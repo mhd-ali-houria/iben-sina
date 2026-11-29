@@ -1,0 +1,285 @@
+"""Render standalone localized pages from content.json using the Python standard library."""
+import argparse
+import json
+from html import escape
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parent
+DIST = ROOT / "dist"
+CONTENT = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
+PAGES = ("home", "about", "faq", "contact", "privacy")
+LANGUAGES = {"en": "English", "ar": "العربية", "de": "Deutsch"}
+EMAIL = "ibensena1@gmail.com"
+WHATSAPP = "https://wa.me/963988098416"
+FACEBOOK = "https://www.facebook.com/200780806628341"
+PHONE = (("+963 988 098 416", "+963988098416"),
+         ("011 663 1163", "+963116631163"),
+         ("011 663 1090", "+963116631090"))
+
+# Each verified branch gets its own address, contact numbers and map.
+BRANCHES = ({"name": "branch", "address": "address", "position": "33.507901,36.263453",
+             "phone": PHONE},)
+
+ICONS = {
+    "logo": '<path d="M3 5.5c3.7-1 6.7-.2 9 2.2 2.3-2.4 5.3-3.2 9-2.2v12c-3.6-.9-6.6-.1-9 2.2-2.4-2.3-5.4-3.1-9-2.2z"/><path d="M12 7.7v12M6 9.2c1.2 0 2.2.3 3 1m-3 2.1c1.2 0 2.2.3 3 1m9-4.1c-1.2 0-2.2.3-3 1m3 2.1c-1.2 0-2.2.3-3 1"/>',
+    "arrow": '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+    "external": '<path d="M6 18 18 6M8 6h10v10"/>',
+    "down": '<path d="m6 9 6 6 6-6"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>',
+    "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    "pin": '<path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "monitor": '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+    "check": '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+    "chat": '<path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.6-.3-3.7-.8L4 20l.9-4a8.5 8.5 0 1 1 15.6-4.5Z"/><path d="M8.5 9.5h7m-7 4h5"/>',
+    "phone": '<path d="M20 15v3a2 2 0 0 1-2 2C10 20 4 14 4 6a2 2 0 0 1 2-2h3l1 5-2 1a12 12 0 0 0 6 6l1-2z"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+    "plus": '<path d="M12 5v14M5 12h14"/>',
+    "wa": '<path d="M21 11.8a9 9 0 0 1-13.2 8L3 21l1.2-4.6A9 9 0 1 1 21 11.8Z"/><path d="M9 7.8c-.9 0-1.6 1-1.6 2.1 0 2.5 3.5 6.1 6.1 6.1 1.2 0 2.1-.8 2.1-1.7l-2.1-1.2-.9.9a7.1 7.1 0 0 1-3-3l.8-.8z"/>',
+}
+
+
+def icon(name):
+    return (f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>')
+
+
+def route(language, page):
+    prefix = "" if language in ("en", "x-default") else f"{language}/"
+    return prefix + ("" if page == "home" else f"{page}/")
+
+
+def links_to(language, page, target_language, target_page):
+    depth = len(route(language, page).strip("/").split("/")) if route(language, page) else 0
+    return ("../" * depth + route(target_language, target_page)) or "./"
+
+
+def render(language, page, origin):
+    t = CONTENT[language]
+    index = PAGES.index(page)
+    direction = "rtl" if language == "ar" else "ltr"
+    depth = route(language, page).count("/")
+    assets = "../" * depth + "assets/"
+    title = f'{t["titles"][index]} | {t["brand"]}'
+    description = t["descriptions"][index]
+
+    def href(target, lang=language):
+        return links_to(language, page, lang, target)
+
+    def brand():
+        return (f'<a class="brand" href="{href("home")}"><span class="brand-icon">{icon("logo")}</span>'
+                f'<span><strong>{t["brand"]}</strong><small>{t["brandSub"]}</small></span></a>')
+
+    def button(label, url, glyph="arrow", style="primary"):
+        return f'<a class="button {style}" href="{escape(url)}">{t[label]}{icon(glyph)}</a>'
+
+    def current(value):
+        return f' aria-current="{value}"' if value else ""
+
+    def nav_items(pages):
+        return "".join(
+            f'<a href="{href(key)}"{current("page" if key == page else "")}>'
+            f'{t["nav"][PAGES.index(key)]}</a>' for key in pages
+        )
+
+    lang_links = "".join(
+        f'<a href="{href(page, lang)}" lang="{lang}" hreflang="{lang}" data-language="{lang}"'
+        f'{current("true" if language == lang else "")}>{name}</a>'
+        for lang, name in LANGUAGES.items()
+    )
+    language_switch = f'''<details class="language">
+      <summary aria-label="{t["language"]}">{icon("globe")} <span>{language.upper()}</span>{icon("down")}</summary>
+      <div class="language-options">{lang_links}</div>
+    </details>'''
+
+    def intro(tag, heading, copy=""):
+        extra = f'<p class="lead">{t[copy]}</p>' if copy else ""
+        return (f'<section class="page-intro"><div class="shell"><p class="eyebrow">{t[tag]}</p>'
+                f'<h1>{t[heading]}</h1>{extra}</div></section>')
+
+    def value_cards():
+        return "".join(
+            f'<article class="value-card"><span class="feature-icon">{icon(glyph)}</span>'
+            f'<h3>{name}</h3><p>{detail}</p></article>'
+            for glyph, (name, detail) in zip(("chat", "monitor", "check"), t["cards"])
+        )
+
+    def faq():
+        return "".join(
+            f'<details class="faq-item"><summary>{question}{icon("plus")}</summary><p>{answer}</p></details>'
+            for question, answer in t["questions"]
+        )
+
+    def maps():
+        cards = []
+        for branch in BRANCHES:
+            position = quote(branch["position"], safe=",")
+            directions = f"https://www.google.com/maps/search/?api=1&amp;query={position}"
+            source = f"https://maps.google.com/maps?q={position}&amp;z=16&amp;output=embed"
+            phones = "".join(f'<a dir="ltr" href="tel:{number}">{label}</a>' for label, number in branch["phone"])
+            cards.append(f'''<article class="branch">
+              <div class="branch-info"><span class="feature-icon">{icon("pin")}</span>
+              <h3>{t[branch["name"]]}</h3><p>{t[branch["address"]]}</p>
+              <p class="hours">{icon("clock")}{t["hours"]}</p>
+              <div class="branch-phones">{phones}</div>
+              <a class="text-link" href="{directions}">{t["directions"]}{icon("external")}</a></div>
+              <div class="map" data-map="{source}" data-title="{t["mapTitle"]}">
+                <span class="map-pin">{icon("pin")}</span>
+                <a class="button map-button" href="{directions}">{t["map"]}{icon("external")}</a>
+              </div>
+            </article>''')
+        return f'<div class="branch-grid">{"".join(cards)}</div>'
+
+    def visit():
+        return f'''<section class="section visit" id="visit"><div class="shell">
+          <p class="eyebrow">{t["visitTag"]}</p><h2>{t["visitHeading"]}</h2>
+          <p class="lead section-lead">{t["visitCopy"]}</p>{maps()}
+        </div></section>'''
+
+    def contact_cta():
+        return f'''<section class="section cta"><div class="shell cta-panel">
+          <div><p class="eyebrow">{t["contactTag"]}</p><h2>{t["contactHeading"]}</h2><p>{t["contactCopy"]}</p></div>
+          {button("whatsapp", WHATSAPP, "wa", "white")}
+        </div></section>'''
+
+    if page == "home":
+        facts = "".join(f'<li><span class="feature-icon">{icon(glyph)}</span><span><strong>{name}</strong><small>{detail}</small></span></li>'
+                        for glyph, (name, detail) in zip(("clock", "monitor", "check"), t["facts"]))
+        body = f'''<section class="hero"><div class="shell hero-grid">
+          <div class="hero-content">
+            <p class="location-tag">{icon("pin")}{t["locationTag"]}</p>
+            <h1>{t["heroStart"]} <em>{t["heroEnd"]}</em></h1>
+            <p class="lead">{t["heroCopy"]}</p>
+            <div class="actions">{button("start", href("contact"))}{button("explore", "#approach", "down", "outline")}</div>
+          </div>
+          <figure class="hero-image">
+            <img src="{assets}berlin.webp" alt="{t["photoAlt"]}" width="880" height="1100" fetchpriority="high">
+            <figcaption><span class="photo-icon">{icon("pin")}</span><span><strong>{t["photoPlace"]}</strong><small>{t["photoCaption"]}</small></span></figcaption>
+          </figure>
+        </div></section>
+        <section class="facts"><div class="shell"><ul>{facts}</ul></div></section>
+        <section class="section approach" id="approach"><div class="shell">
+          <div class="section-heading"><p class="eyebrow">{t["whyTag"]}</p><h2>{t["whyHeading"]}</h2>
+          <p class="lead section-lead">{t["whyCopy"]}</p></div><div class="values">{value_cards()}</div>
+        </div></section>
+        <section class="about-band"><div class="shell about-grid"><div><p class="eyebrow">{t["aboutTag"]}</p><h2>{t["aboutHeading"]}</h2></div>
+          <div><p>{t["aboutCopy"]}</p>{button("explore", href("about"), style="light")}</div></div></section>
+        {visit()}
+        <section class="section faq-section"><div class="shell faq-grid">
+          <div><p class="eyebrow">{t["faqTag"]}</p><h2>{t["faqHeading"]}</h2></div><div class="questions">{faq()}</div>
+        </div></section>{contact_cta()}'''
+    elif page == "about":
+        body = f'''{intro("aboutTag", "aboutHeading", "aboutCopy")}
+          <section class="section approach"><div class="shell"><p class="eyebrow">{t["whyTag"]}</p><h2>{t["whyHeading"]}</h2>
+          <p class="lead section-lead">{t["whyCopy"]}</p><div class="values">{value_cards()}</div></div></section>
+          <section class="section faq-section"><div class="shell placement"><p class="lead">{t["aboutExtra"]}</p>
+          {button("placement", WHATSAPP, "wa")}</div></section>
+          {contact_cta()}'''
+    elif page == "faq":
+        body = f'''{intro("faqTag", "faqHeading")}
+          <section class="section faq-section"><div class="shell"><div class="questions narrow">{faq()}</div></div></section>
+          {contact_cta()}'''
+    elif page == "contact":
+        body = f'''{intro("contactTag", "contactHeading", "contactCopy")}
+          <section class="section inquiry" id="inquiry"><div class="shell inquiry-grid">
+            <div>{button("whatsapp", WHATSAPP, "wa")}<div class="contact-lines">
+            <a href="tel:{PHONE[0][1]}">{icon("phone")}<bdi>{PHONE[0][0]}</bdi></a>
+            <a href="mailto:{EMAIL}">{icon("mail")}<bdi>{EMAIL}</bdi></a></div></div>
+            <div class="form-card"><h2>{t["messageHeading"]}</h2>
+              <form data-email="{EMAIL}" data-subject="{t["emailSubject"]}" data-success="{t["emailReady"]}">
+                <label for="name">{t["name"]}</label><input id="name" name="name" autocomplete="name" required maxlength="120">
+                <label for="email">{t["email"]}</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200">
+                <label for="message">{t["message"]}</label><textarea id="message" name="message" rows="4" required maxlength="1000"></textarea>
+                <p id="form-help">{t["emailHelp"]}</p>
+                <button class="button primary" type="submit" aria-describedby="form-help" disabled>{t["emailAction"]}{icon("arrow")}</button>
+                <p class="status" role="status"></p>
+              </form>
+            </div>
+          </div></section>{visit()}'''
+    else:
+        sections = "".join(f'<section><h2>{heading}</h2><p>{copy}</p></section>' for heading, copy in t["privacyCopy"])
+        body = f'''{intro("privacyTag", "privacyHeading")}
+        <div class="shell section legal">{sections}<p>{t["privacyContact"]} <a href="mailto:{EMAIL}">{EMAIL}</a></p></div>'''
+
+    url = f"{origin}/{route(language, page)}" if origin else ""
+    alternate_links = "".join(f'<link rel="alternate" hreflang="{code}" href="{origin}/{route(code, page)}">'
+                              for code in (*LANGUAGES, "x-default") if origin)
+    metadata = (
+        f'<link rel="canonical" href="{url}">{alternate_links}<meta property="og:url" content="{url}">'
+        if origin else ""
+    )
+    image = f"{origin}/assets/berlin.webp" if origin else f"{assets}berlin.webp"
+    schema = {"@context": "https://schema.org", "@type": "EducationalOrganization",
+              "name": "Iben Sena Language Institute", "alternateName": "معهد ابن سينا للغات",
+              "telephone": PHONE[0][1], "email": EMAIL, "sameAs": [FACEBOOK],
+              "address": {"@type": "PostalAddress", "streetAddress": t["address"],
+                          "addressLocality": t["branch"], "addressCountry": "SY"}}
+    if origin:
+        schema["url"] = f"{origin}/{route(language, 'home')}"
+    schema_html = f'<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>' if page == "home" else ""
+    locale = {"en": "en_US", "ar": "ar_SY", "de": "de_DE"}[language]
+    remember = ' data-default-home' if language == "en" and page == "home" else ""
+    return f'''<!doctype html>
+<html lang="{language}" dir="{direction}"{remember}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{escape(title)}</title>
+  <meta name="description" content="{escape(description)}">
+  <meta name="theme-color" content="#f8f9f4">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="{locale}">
+  <meta property="og:title" content="{escape(title)}">
+  <meta property="og:description" content="{escape(description)}">
+  <meta property="og:image" content="{image}">
+  <meta property="og:image:alt" content="{t["photoAlt"]}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{escape(title)}">
+  <meta name="twitter:description" content="{escape(description)}">
+  <meta name="twitter:image" content="{image}">
+  <meta name="twitter:image:alt" content="{t["photoAlt"]}">
+  {metadata}
+  {schema_html}
+  <link rel="icon" href="{assets}mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{assets}style.css">
+  <script src="{assets}main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">{t["skip"]}</a>
+  <header class="site-header"><div class="shell header-inner">
+    {brand()}
+    <nav class="desktop-nav" aria-label="{t["menu"]}">{nav_items(PAGES[:4])}</nav>
+    <div class="header-controls">{language_switch}{button("start", href("contact"), style="header-cta")}
+      <details class="mobile-menu"><summary aria-label="{t["menu"]}">{icon("menu")}</summary>
+        <nav aria-label="{t["menu"]}">{nav_items(PAGES[:4])}</nav>
+      </details>
+    </div>
+  </div></header>
+  <main id="main" tabindex="-1">{body}</main>
+  <footer class="footer"><div class="shell">
+    <div class="footer-top"><div>{brand()}<p>{t["footerCopy"]}</p></div>
+      <nav aria-label="{t["menu"]}">{nav_items(PAGES[1:])}</nav>
+      <a class="social" href="{FACEBOOK}" aria-label="{t["social"]}"><span aria-hidden="true">f</span>{t["follow"]}</a>
+    </div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> {t["brand"]}</span><a dir="ltr" href="mailto:{EMAIL}">{EMAIL}</a></div>
+  </div></footer>
+  <a class="whatsapp-float" href="{WHATSAPP}" aria-label="{t["whatsapp"]}" title="{t["whatsapp"]}">{icon("wa")}</a>
+</body>
+</html>
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--origin", default="", help="Published origin for canonical URLs and social images")
+    args = parser.parse_args()
+    for language in LANGUAGES:
+        for page in PAGES:
+            folder = DIST / route(language, page)
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "index.html").write_text(render(language, page, args.origin.rstrip("/")), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
