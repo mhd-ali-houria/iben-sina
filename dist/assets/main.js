@@ -52,20 +52,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-document.querySelectorAll("[data-map]").forEach((map) => {
-  map.querySelector(".map-button").addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const frame = document.createElement("iframe");
-    frame.title = map.dataset.title;
-    frame.src = map.dataset.map;
-    frame.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.allowFullscreen = true;
-    event.preventDefault();
-    map.replaceChildren(frame);
-    frame.focus();
-  });
-});
-
 const form = document.querySelector("form[data-email]");
 if (form) {
   form.querySelector("button[type=submit]").disabled = false;

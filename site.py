@@ -17,9 +17,11 @@ PHONE = (("+963 988 098 416", "+963988098416"),
          ("011 663 1163", "+963116631163"),
          ("011 663 1090", "+963116631090"))
 
-# Each verified branch gets its own address, contact numbers and map.
-BRANCHES = ({"name": "branch", "address": "address", "position": "33.507901,36.263453",
-             "phone": PHONE},)
+BRANCHES = (
+    {"name": "branch", "map_address": "G757+34R, Damascus, Syria",
+     "landmark": "address", "phone": PHONE},
+    {"name": "secondBranch", "map_address": "F7X3+G7J, Damascus, Syria"},
+)
 
 ICONS = {
     "logo": '<path d="M3 5.5c3.7-1 6.7-.2 9 2.2 2.3-2.4 5.3-3.2 9-2.2v12c-3.6-.9-6.6-.1-9 2.2-2.4-2.3-5.4-3.1-9-2.2z"/><path d="M12 7.7v12M6 9.2c1.2 0 2.2.3 3 1m-3 2.1c1.2 0 2.2.3 3 1m9-4.1c-1.2 0-2.2.3-3 1m3 2.1c-1.2 0-2.2.3-3 1"/>',
@@ -114,20 +116,25 @@ def render(language, page, origin):
     def maps():
         cards = []
         for branch in BRANCHES:
-            position = quote(branch["position"], safe=",")
-            directions = f"https://www.google.com/maps/search/?api=1&amp;query={position}"
-            source = f"https://maps.google.com/maps?q={position}&amp;z=16&amp;output=embed"
-            phones = "".join(f'<a dir="ltr" href="tel:{number}">{label}</a>' for label, number in branch["phone"])
+            name = t[branch["name"]]
+            map_address = branch["map_address"]
+            query = quote(map_address, safe="")
+            directions = f"https://www.google.com/maps/dir/?api=1&amp;destination={query}"
+            source = f"https://maps.google.com/maps?q={query}&amp;hl={language}&amp;z=17&amp;output=embed"
+            landmark = f'<p>{t[branch["landmark"]]}</p>' if "landmark" in branch else ""
+            phones = "".join(f'<a dir="ltr" href="tel:{number}">{label}</a>' for label, number in branch.get("phone", ()))
+            phone_links = f'<div class="branch-phones">{phones}</div>' if phones else ""
+            map_title = t["mapTitle"].format(branch=name)
             cards.append(f'''<article class="branch">
-              <div class="branch-info"><span class="feature-icon">{icon("pin")}</span>
-              <h3>{t[branch["name"]]}</h3><p>{t[branch["address"]]}</p>
-              <p class="hours">{icon("clock")}{t["hours"]}</p>
-              <div class="branch-phones">{phones}</div>
-              <a class="text-link" href="{directions}">{t["directions"]}{icon("external")}</a></div>
-              <div class="map" data-map="{source}" data-title="{t["mapTitle"]}">
-                <span class="map-pin">{icon("pin")}</span>
-                <a class="button map-button" href="{directions}">{t["map"]}{icon("external")}</a>
+              <div class="branch-info">
+                <div><span class="feature-icon">{icon("pin")}</span>
+                  <h3>{name}</h3>{landmark}<p><bdi dir="ltr">{map_address}</bdi></p>
+                  <p class="hours">{icon("clock")}{t["hours"]}</p>{phone_links}
+                </div>
+                <a class="text-link" href="{directions}">{t["directions"]}{icon("external")}</a>
               </div>
+              <iframe class="map" src="{source}" title="{map_title}" loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
             </article>''')
         return f'<div class="branch-grid">{"".join(cards)}</div>'
 
@@ -185,7 +192,8 @@ def render(language, page, origin):
           <section class="section inquiry" id="inquiry"><div class="shell inquiry-grid">
             <div>{button("whatsapp", WHATSAPP, "wa")}<div class="contact-lines">
             <a href="tel:{PHONE[0][1]}">{icon("phone")}<bdi>{PHONE[0][0]}</bdi></a>
-            <a href="mailto:{EMAIL}">{icon("mail")}<bdi>{EMAIL}</bdi></a></div></div>
+            <a href="mailto:{EMAIL}">{icon("mail")}<bdi>{EMAIL}</bdi></a>
+            <a href="#visit">{icon("pin")}{t["locationsLink"]}</a></div></div>
             <div class="form-card"><h2>{t["messageHeading"]}</h2>
               <form data-email="{EMAIL}" data-subject="{t["emailSubject"]}" data-success="{t["emailReady"]}">
                 <label for="name">{t["name"]}</label><input id="name" name="name" autocomplete="name" required maxlength="120">
@@ -214,7 +222,9 @@ def render(language, page, origin):
               "name": "Iben Sena Language Institute", "alternateName": "معهد ابن سينا للغات",
               "telephone": PHONE[0][1], "email": EMAIL, "sameAs": [FACEBOOK],
               "address": {"@type": "PostalAddress", "streetAddress": t["address"],
-                          "addressLocality": t["branch"], "addressCountry": "SY"}}
+                          "addressLocality": t["city"], "addressCountry": "SY"},
+              "location": [{"@type": "Place", "name": t[branch["name"]],
+                            "address": branch["map_address"]} for branch in BRANCHES]}
     if origin:
         schema["url"] = f"{origin}/{route(language, 'home')}"
     schema_html = f'<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>' if page == "home" else ""
