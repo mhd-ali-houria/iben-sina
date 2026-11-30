@@ -10,7 +10,6 @@
   --tint: #e8f1f9;
   --pale: #f0f6fc;
   --line: #bbcbdc;
-  --field-line: #667b90;
   --night-muted: #d4e2ef;
   --gold: #775019;
   --sand: #f4ebd9;
@@ -51,9 +50,9 @@ summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 h1, h2, h3, p, figure { margin: 0; }
-h1, h2 { font-family: var(--font-display); font-weight: 500; letter-spacing: -.057em; line-height: 1.04; text-wrap: balance; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.046em; line-height: 1.06; text-wrap: balance; }
 h1 { font-size: clamp(3.3rem, 7.2vw, 6.55rem); }
-h2 { font-size: clamp(2.3rem, 4.25vw, 4.1rem); }
+h2 { font-size: clamp(2.5rem, 4.45vw, 4.3rem); }
 h3 { font-size: 1.15rem; line-height: 1.25; }
 :lang(ar) h1, :lang(ar) h2 { letter-spacing: normal; line-height: 1.22; font-weight: 700; }
 :lang(ar) h1 { font-size: clamp(3rem, 7vw, 6rem); }
@@ -89,7 +88,7 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
 .hero h1 { font-size: clamp(2.3rem, 4.45vw, 4.05rem); line-height: 1.05; }
 :lang(ar) .hero h1 { font-size: clamp(2.25rem, 4vw, 3.9rem); line-height: 1.2; }
 :lang(de) .hero h1 { font-size: clamp(2.25rem, 3.95vw, 3.85rem); }
-.hero em { color: var(--heading-accent); font-weight: inherit; }
+.hero em { display: block; margin-block-start: .12em; color: var(--heading-accent); font-weight: inherit; }
 :lang(ar) .hero em { font-style: normal; }
 .lead { color: var(--muted); font-size: clamp(1.03rem, 1.45vw, 1.16rem); }
 .hero .lead { max-inline-size: 36rem; margin-block: var(--s5); }
@@ -132,6 +131,8 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
 .section-lead { margin-block-start: var(--s4); max-inline-size: 41rem; }
 .section-heading { text-align: center; }
 .section-heading .section-lead { margin-inline: auto; }
+main > :is(.approach, .about-band, .visit, .faq-section, .lead-section) h2::after { content: ""; display: block; inline-size: 2.7rem; block-size: 3px; margin-block-start: var(--s4); border-radius: var(--pill); background: var(--gold); }
+.section-heading h2::after { margin-inline: auto; }
 .values { display: grid; gap: var(--s3); margin-block-start: var(--s6); }
 .value-card { display: grid; justify-items: start; align-content: start; gap: var(--s3); padding: clamp(1.3rem, 3vw, 2.2rem); min-block-size: 12rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-card); }
 .value-card .feature-icon { margin-block-end: var(--s1); }
@@ -154,7 +155,7 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
 .map:focus-visible { outline-offset: -4px; }
 
 .faq-section { background: var(--tint); }
-.faq-grid, .inquiry-grid { display: grid; align-items: start; gap: var(--s5); }
+.faq-grid { display: grid; align-items: start; gap: var(--s5); }
 .questions { display: grid; gap: var(--s2); }
 .faq-item { padding-inline: var(--s4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
 .faq-item summary { display: flex; justify-content: space-between; gap: var(--s3); align-items: center; padding-block: var(--s4); font-weight: 700; }
@@ -173,20 +174,9 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
 .cta-actions { display: grid; gap: var(--s4); justify-items: start; flex: none; }
 .page-intro { background: var(--tint); padding-block: var(--s8); }
 .page-intro h1 { font-size: clamp(2.64rem, 6vw, 5.25rem); max-inline-size: 19ch; }
-.page-intro .lead { max-inline-size: 43rem; margin-block-start: var(--s4); }
-.inquiry { border-block-end: 1px solid var(--line); }
-.contact-lines { display: grid; justify-items: start; gap: var(--s3); margin-block-start: var(--s5); }
+.contact-lines { display: grid; justify-items: start; gap: var(--s2); color: var(--night-muted); }
 .contact-lines a { display: flex; align-items: center; gap: var(--s2); text-underline-offset: .18em; overflow-wrap: anywhere; }
-.contact-lines svg { color: var(--primary); }
-.form-card { padding: clamp(1.15rem, 3vw, 2rem); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow); }
-.form-card h2, .legal h2 { font-size: clamp(1.6rem, 3vw, 2.35rem); }
-.form-card h2 { margin-block-end: var(--s4); }
-.form-card form { display: grid; justify-items: start; gap: var(--s2); }
-.form-card label { font-weight: 680; }
-.form-card input, .form-card textarea { inline-size: 100%; border: 1px solid var(--field-line); border-radius: var(--radius); padding: var(--s2) var(--s3); color: var(--ink); background: var(--paper); }
-.form-card textarea { resize: vertical; }
-.form-card p { color: var(--muted); font-size: .9rem; }
-.status:empty { display: none; }
+.legal h2 { font-size: clamp(1.6rem, 3vw, 2.35rem); }
 .legal { display: grid; gap: var(--s5); }
 .legal p { margin-block-start: var(--s2); max-inline-size: 43rem; }
 .footer { background: var(--paper); }
@@ -199,7 +189,6 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
 .social-block, .social-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .social-block p { font-size: .87rem; font-weight: 660; }
 .footer-top .social-block p { margin: 0; }
-.contact-lines + .social-block { margin-block-start: var(--s5); }
 .social-links a { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; background: var(--white); color: var(--primary); border: 1px solid var(--line); border-radius: var(--pill); transition: background var(--ease), transform var(--ease); }
 .social-links a:hover { transform: translateY(-2px); background: var(--pale); }
 .footer-bottom { border-block-start: 1px solid var(--line); padding-block: var(--s4) var(--s6); padding-inline-end: 3.6rem; color: var(--muted); font-size: .81rem; }
@@ -236,7 +225,6 @@ h3 { font-size: 1.15rem; line-height: 1.25; }
   .facts li + li { padding-inline-start: clamp(1.5rem, 4.3vw, 4.2rem); }
   .values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .about-grid, .faq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s7); }
-  .inquiry-grid { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: var(--s7); }
   .branch-grid:has(.branch + .branch) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

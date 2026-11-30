@@ -4,8 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0; url=../../de/#about">
+  <noscript><meta http-equiv="refresh" content="0; url=../../de/#about"></noscript>
   <title>Über uns</title>
 </head>
-<body><main><p><a href="../../de/#about">Über uns</a></p></main></body>
+<body><main><p><a href="../../de/#about">Über uns</a></p></main>
+<script>
+  const destination = new URL(document.querySelector("main a").href);
+  destination.search = location.search;
+  location.replace(destination);
+</script>
+</body>
 </html>

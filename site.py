@@ -8,9 +8,9 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 CONTENT = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
-PAGES = ("home", "contact", "privacy")
-HOME_SECTIONS = ("about", "faq")
-NAV_ITEMS = ("home", *HOME_SECTIONS, "contact", "privacy")
+PAGES = ("home", "privacy")
+SECTION_TARGETS = {"about": "about", "faq": "faq", "contact": "get-started"}
+NAV_ITEMS = ("home", *SECTION_TARGETS, "privacy")
 LANGUAGES = {"en": "English", "ar": "العربية", "de": "Deutsch"}
 EMAIL = "ibensena1@gmail.com"
 WHATSAPP = "https://wa.me/963988098416"
@@ -91,9 +91,9 @@ def render(language, page, origin):
     description = t["descriptions"][index]
 
     def href(target, lang=language):
-        if target in (*HOME_SECTIONS, "get-started"):
+        if target in SECTION_TARGETS:
             home = "" if page == "home" and lang == language else links_to(language, page, lang, "home")
-            return f"{home}#{target}"
+            return f"{home}#{SECTION_TARGETS[target]}"
         return links_to(language, page, lang, target)
 
     def brand():
@@ -104,7 +104,7 @@ def render(language, page, origin):
         return f'<a class="button {style}" href="{escape(url)}">{t[label]}{icon(glyph)}</a>'
 
     def consultation(style=""):
-        return button("consultation", href("get-started"), "down", f"primary consultation {style}".strip())
+        return button("consultation", href("contact"), "down", f"primary consultation {style}".strip())
 
     def socials():
         links = "".join(
@@ -131,11 +131,6 @@ def render(language, page, origin):
       <summary aria-label="{t["language"]}">{icon("globe")} <span>{language.upper()}</span>{icon("down")}</summary>
       <div class="language-options">{lang_links}</div>
     </details>'''
-
-    def intro(tag, heading, copy=""):
-        extra = f'<p class="lead">{t[copy]}</p>' if copy else ""
-        return (f'<section class="page-intro"><div class="shell"><p class="eyebrow">{t[tag]}</p>'
-                f'<h1>{t[heading]}</h1>{extra}</div></section>')
 
     def value_cards():
         return "".join(
@@ -184,7 +179,15 @@ def render(language, page, origin):
     def contact_cta():
         return f'''<section class="section cta"><div class="shell cta-panel">
           <div><p class="eyebrow">{t["contactTag"]}</p><h2>{t["contactHeading"]}</h2><p>{t["contactCopy"]}</p></div>
-          <div class="cta-actions">{button("whatsapp", WHATSAPP, "wa", "white")}{socials()}</div>
+          <div class="cta-actions">
+            {button("whatsapp", WHATSAPP, "wa", "white")}
+            <div class="contact-lines">
+              <a href="tel:{PHONE[0][1]}">{icon("phone")}<bdi>{PHONE[0][0]}</bdi></a>
+              <a href="mailto:{EMAIL}">{icon("mail")}<bdi>{EMAIL}</bdi></a>
+              <a href="#visit">{icon("pin")}{t["locationsLink"]}</a>
+            </div>
+            {socials()}
+          </div>
         </div></section>'''
 
     if page == "home":
@@ -225,27 +228,11 @@ def render(language, page, origin):
             </div>
           </div>
         </section>{contact_cta()}'''
-    elif page == "contact":
-        body = f'''{intro("contactTag", "contactHeading", "contactCopy")}
-          <section class="section inquiry" id="inquiry"><div class="shell inquiry-grid">
-            <div>{button("whatsapp", WHATSAPP, "wa")}<div class="contact-lines">
-            <a href="tel:{PHONE[0][1]}">{icon("phone")}<bdi>{PHONE[0][0]}</bdi></a>
-            <a href="mailto:{EMAIL}">{icon("mail")}<bdi>{EMAIL}</bdi></a>
-            <a href="#visit">{icon("pin")}{t["locationsLink"]}</a></div>{socials()}</div>
-            <div class="form-card"><h2>{t["messageHeading"]}</h2>
-              <form data-email="{EMAIL}" data-subject="{t["emailSubject"]}" data-success="{t["emailReady"]}">
-                <label for="name">{t["name"]}</label><input id="name" name="name" autocomplete="name" required maxlength="120">
-                <label for="email">{t["email"]}</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200">
-                <label for="message">{t["message"]}</label><textarea id="message" name="message" rows="4" required maxlength="1000"></textarea>
-                <p id="form-help">{t["emailHelp"]}</p>
-                <button class="button primary" type="submit" aria-describedby="form-help" disabled>{t["emailAction"]}{icon("arrow")}</button>
-                <p class="status" role="status"></p>
-              </form>
-            </div>
-          </div></section>{visit()}'''
     else:
         sections = "".join(f'<section><h2>{heading}</h2><p>{copy}</p></section>' for heading, copy in t["privacyCopy"])
-        body = f'''{intro("privacyTag", "privacyHeading")}
+        body = f'''<section class="page-intro"><div class="shell">
+          <p class="eyebrow">{t["privacyTag"]}</p><h1>{t["privacyHeading"]}</h1>
+        </div></section>
         <div class="shell section legal">{sections}<p>{t["privacyContact"]} <a href="mailto:{EMAIL}">{EMAIL}</a></p></div>'''
 
     url = f"{origin}/{route(language, page)}" if origin else ""
@@ -322,17 +309,24 @@ def render(language, page, origin):
 def section_redirect(language, section):
     direction = "rtl" if language == "ar" else "ltr"
     label = escape(CONTENT[language]["nav"][NAV_ITEMS.index(section)])
-    destination = f'{links_to(language, section, language, "home")}#{section}'
+    destination = f'{links_to(language, section, language, "home")}#{SECTION_TARGETS[section]}'
+    visit_redirect = '  if (location.hash === "#visit") destination.hash = "#visit";\n' if section == "contact" else ""
     return f'''<!doctype html>
 <html lang="{language}" dir="{direction}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0; url={destination}">
+  <noscript><meta http-equiv="refresh" content="0; url={destination}"></noscript>
   <title>{label}</title>
 </head>
-<body><main><p><a href="{destination}">{label}</a></p></main></body>
+<body><main><p><a href="{destination}">{label}</a></p></main>
+<script>
+  const destination = new URL(document.querySelector("main a").href);
+  destination.search = location.search;
+{visit_redirect}  location.replace(destination);
+</script>
+</body>
 </html>
 '''
 
@@ -346,7 +340,7 @@ def main():
             folder = DIST / route(language, page)
             folder.mkdir(parents=True, exist_ok=True)
             (folder / "index.html").write_text(render(language, page, args.origin.rstrip("/")), encoding="utf-8")
-        for section in HOME_SECTIONS:
+        for section in SECTION_TARGETS:
             folder = DIST / route(language, section)
             folder.mkdir(parents=True, exist_ok=True)
             (folder / "index.html").write_text(section_redirect(language, section), encoding="utf-8")

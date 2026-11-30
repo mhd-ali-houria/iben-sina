@@ -75,22 +75,4 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-const form = document.querySelector("form[data-email]");
-if (form) {
-  form.querySelector("button[type=submit]").disabled = false;
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const details = ["name", "email"].map((field) => {
-      const label = form.querySelector(`label[for="${field}"]`).textContent;
-      return `${label}: ${data.get(field).trim()}`;
-    });
-    details.push("", data.get("message").trim());
-    const subject = encodeURIComponent(form.dataset.subject);
-    const body = encodeURIComponent(details.join("\r\n"));
-    form.querySelector("[role=status]").textContent = form.dataset.success;
-    location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${body}`;
-  });
-}
-
 document.querySelector("[data-year]").textContent = new Date().getFullYear();
