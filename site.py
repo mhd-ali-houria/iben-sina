@@ -40,8 +40,7 @@ PHONE = (("+963 988 098 416", "+963988098416"),
          ("011 663 1090", "+963116631090"))
 
 BRANCHES = (
-    {"name": "branch", "map_address": "G757+34R, Damascus, Syria",
-     "landmark": "address", "phone": PHONE},
+    {"name": "branch", "map_address": "G757+34R, Damascus, Syria"},
     {"name": "secondBranch", "map_address": "F7X3+G7J, Damascus, Syria"},
 )
 
@@ -147,21 +146,18 @@ def render(language, page, origin):
 
     def maps():
         cards = []
+        phones = "".join(f'<a dir="ltr" href="tel:{number}">{label}</a>' for label, number in PHONE)
         for branch in BRANCHES:
             name = t[branch["name"]]
-            map_address = branch["map_address"]
-            query = quote(map_address, safe="")
+            query = quote(branch["map_address"], safe="")
             directions = f"https://www.google.com/maps/dir/?api=1&amp;destination={query}"
             source = f"https://maps.google.com/maps?q={query}&amp;hl={language}&amp;z=17&amp;output=embed"
-            landmark = f'<p>{t[branch["landmark"]]}</p>' if "landmark" in branch else ""
-            phones = "".join(f'<a dir="ltr" href="tel:{number}">{label}</a>' for label, number in branch.get("phone", ()))
-            phone_links = f'<div class="branch-phones">{phones}</div>' if phones else ""
             map_title = t["mapTitle"].format(branch=name)
             cards.append(f'''<article class="branch">
               <div class="branch-info">
                 <div><span class="feature-icon">{icon("pin")}</span>
-                  <h3>{name}</h3>{landmark}<p><bdi dir="ltr">{map_address}</bdi></p>
-                  <p class="hours">{icon("clock")}{t["hours"]}</p>{phone_links}
+                  <h3>{name}</h3><p>{t["address"]}</p>
+                  <p class="hours">{icon("clock")}{t["hours"]}</p><div class="branch-phones">{phones}</div>
                 </div>
                 <a class="text-link" href="{directions}">{t["directions"]}{icon("external")}</a>
               </div>
@@ -172,8 +168,7 @@ def render(language, page, origin):
 
     def visit():
         return f'''<section class="section visit" id="visit"><div class="shell">
-          <p class="eyebrow">{t["visitTag"]}</p><h2>{t["visitHeading"]}</h2>
-          <p class="lead section-lead">{t["visitCopy"]}</p>{maps()}
+          <h2>{t["visitHeading"]}</h2>{maps()}
         </div></section>'''
 
     def contact_cta():
@@ -247,7 +242,7 @@ def render(language, page, origin):
               "name": "Iben Sena Language Institute", "alternateName": "معهد ابن سينا للغات",
               "telephone": PHONE[0][1], "email": EMAIL, "foundingDate": "2007",
               "sameAs": [url for _, _, url in SOCIAL_LINKS],
-              "address": {"@type": "PostalAddress", "streetAddress": t["address"],
+              "address": {"@type": "PostalAddress",
                           "addressLocality": t["city"], "addressCountry": "SY"},
               "location": [{"@type": "Place", "name": t[branch["name"]],
                             "address": branch["map_address"]} for branch in BRANCHES]}

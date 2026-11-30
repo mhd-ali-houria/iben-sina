@@ -11,7 +11,7 @@ Before deploying to a new domain, run `python3 site.py --origin https://your-dom
 ## Make changes
 
 - Edit the three translations and page metadata in `content.json`, then rerun the build command.
-- Update the shared route templates, branch details, Google Maps addresses, and contact destinations in `site.py`. To add a branch, add an entry to `BRANCHES` and translate its name and any local landmark in `content.json`.
+- Update the shared route templates, Google Maps addresses, and contact destinations in `site.py`. The branch cards share the area, phone numbers, and visiting-hours note. To add a branch, add an entry to `BRANCHES` and translate its name in `content.json`.
 - Adjust the theme tokens at the top of `dist/assets/style.css`. Replace `dist/assets/berlin.webp` and update its alternative text and caption when swapping the hero image. The current Berlin image is illustrative and was generated with OpenAI image generation.
 - The landing-page consultation form is hosted by Classcard. The contact section also provides direct phone, email, WhatsApp, and social links. Both branch maps load automatically and include direct directions links.
 
