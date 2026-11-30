@@ -10,6 +10,7 @@ function readLanguage() {
 
 document.querySelectorAll("[data-language]").forEach((link) => {
   link.addEventListener("click", () => {
+    link.search = location.search;
     link.hash = location.hash;
     try {
       localStorage.setItem(preferenceKey, link.dataset.language);
@@ -26,7 +27,28 @@ if (
   !location.hash
 ) {
   const preferredPage = document.querySelector(`[data-language="${savedLanguage}"]`);
+  preferredPage.search = location.search;
   location.replace(preferredPage.href);
+}
+
+const leadCard = document.querySelector(".lead-card");
+if (leadCard) {
+  leadCard.querySelector("iframe").title = leadCard.dataset.frameTitle;
+}
+
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      target.animate(
+        [{ opacity: 0.45, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 650, easing: "ease-out" },
+      );
+      observer.unobserve(target);
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
 }
 
 const menus = [...document.querySelectorAll(".language, .mobile-menu")];

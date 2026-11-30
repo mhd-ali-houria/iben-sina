@@ -14,7 +14,27 @@ NAV_ITEMS = ("home", *HOME_SECTIONS, "contact", "privacy")
 LANGUAGES = {"en": "English", "ar": "العربية", "de": "Deutsch"}
 EMAIL = "ibensena1@gmail.com"
 WHATSAPP = "https://wa.me/963988098416"
-FACEBOOK = "https://www.facebook.com/200780806628341"
+SOCIAL_LINKS = (
+    ("instagram", "Instagram", "https://www.instagram.com/iben_sena_language_institute"),
+    ("facebook", "Facebook", "https://www.facebook.com/ibn.sina.syria/"),
+)
+LEAD_FORM_EMBED = '''<iframe
+  class="classcard-embed"
+  frameborder="0"
+  width="100%"
+  height="1426"
+  style="background: white; border: 1px solid #ccc; border-radius: 12px;"
+></iframe>
+<script>
+  (function () {
+    var iframe = document.currentScript.previousElementSibling;
+    var src = new URL("https://app.classcardapp.com/forms?id=61623c4d21bdd37f9bd60a0ca8b70e09f14171175ece1b25b8ffddd4615f7d52&type=lead");
+    new URLSearchParams(window.location.search).forEach(function (value, key) {
+      if (!src.searchParams.has(key)) src.searchParams.set(key, value);
+    });
+    iframe.src = src.toString();
+  })();
+</script>'''
 PHONE = (("+963 988 098 416", "+963988098416"),
          ("011 663 1163", "+963116631163"),
          ("011 663 1090", "+963116631090"))
@@ -41,6 +61,8 @@ ICONS = {
     "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
     "plus": '<path d="M12 5v14M5 12h14"/>',
     "wa": '<path d="M21 11.8a9 9 0 0 1-13.2 8L3 21l1.2-4.6A9 9 0 1 1 21 11.8Z"/><path d="M9 7.8c-.9 0-1.6 1-1.6 2.1 0 2.5 3.5 6.1 6.1 6.1 1.2 0 2.1-.8 2.1-1.7l-2.1-1.2-.9.9a7.1 7.1 0 0 1-3-3l.8-.8z"/>',
+    "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/>',
+    "facebook": '<path fill="currentColor" stroke="none" d="M14 22v-9h3l.5-3.5H14V7.3c0-1 .3-1.8 1.8-1.8H18V2.4c-.4-.1-1.5-.2-2.9-.2-3 0-5 1.8-5 5.1v2.2H7V13h3.1v9H14Z"/>',
 }
 
 
@@ -69,7 +91,7 @@ def render(language, page, origin):
     description = t["descriptions"][index]
 
     def href(target, lang=language):
-        if target in HOME_SECTIONS:
+        if target in (*HOME_SECTIONS, "get-started"):
             home = "" if page == "home" and lang == language else links_to(language, page, lang, "home")
             return f"{home}#{target}"
         return links_to(language, page, lang, target)
@@ -80,6 +102,16 @@ def render(language, page, origin):
 
     def button(label, url, glyph="arrow", style="primary"):
         return f'<a class="button {style}" href="{escape(url)}">{t[label]}{icon(glyph)}</a>'
+
+    def consultation(style=""):
+        return button("consultation", href("get-started"), "down", f"primary consultation {style}".strip())
+
+    def socials():
+        links = "".join(
+            f'<a href="{url}" target="_blank" rel="noopener noreferrer" aria-label="{name}">'
+            f'{icon(glyph)}</a>' for glyph, name, url in SOCIAL_LINKS
+        )
+        return f'<div class="social-block"><p>{t["follow"]}</p><div class="social-links">{links}</div></div>'
 
     def current(value):
         return f' aria-current="{value}"' if value else ""
@@ -93,7 +125,7 @@ def render(language, page, origin):
     lang_links = "".join(
         f'<a href="{href(page, lang)}" lang="{lang}" hreflang="{lang}" data-language="{lang}"'
         f'{current("true" if language == lang else "")}>{name}</a>'
-        for lang, name in LANGUAGES.items()
+        for lang, name in LANGUAGES.items() if lang != "en"
     )
     language_switch = f'''<details class="language">
       <summary aria-label="{t["language"]}">{icon("globe")} <span>{language.upper()}</span>{icon("down")}</summary>
@@ -107,7 +139,7 @@ def render(language, page, origin):
 
     def value_cards():
         return "".join(
-            f'<article class="value-card"><span class="feature-icon">{icon(glyph)}</span>'
+            f'<article class="value-card" data-reveal><span class="feature-icon">{icon(glyph)}</span>'
             f'<h3>{name}</h3><p>{detail}</p></article>'
             for glyph, (name, detail) in zip(("chat", "monitor", "check"), t["cards"])
         )
@@ -152,7 +184,7 @@ def render(language, page, origin):
     def contact_cta():
         return f'''<section class="section cta"><div class="shell cta-panel">
           <div><p class="eyebrow">{t["contactTag"]}</p><h2>{t["contactHeading"]}</h2><p>{t["contactCopy"]}</p></div>
-          {button("whatsapp", WHATSAPP, "wa", "white")}
+          <div class="cta-actions">{button("whatsapp", WHATSAPP, "wa", "white")}{socials()}</div>
         </div></section>'''
 
     if page == "home":
@@ -163,31 +195,43 @@ def render(language, page, origin):
             <p class="location-tag">{icon("pin")}{t["locationTag"]}</p>
             <h1>{t["heroStart"]} <em>{t["heroEnd"]}</em></h1>
             <p class="lead">{t["heroCopy"]}</p>
-            <div class="actions">{button("start", href("contact"))}{button("explore", "#approach", "down", "outline")}</div>
+            <div class="actions">{consultation()}{button("explore", "#approach", "down", "outline")}</div>
+            <p class="hero-proof">{t["heroProof"]}</p>
           </div>
           <figure class="hero-image">
             <img src="{assets}berlin.webp" alt="{t["photoAlt"]}" width="880" height="1100" fetchpriority="high">
             <figcaption><span class="photo-icon">{icon("pin")}</span><span><strong>{t["photoPlace"]}</strong><small>{t["photoCaption"]}</small></span></figcaption>
           </figure>
         </div></section>
-        <section class="facts"><div class="shell"><ul>{facts}</ul></div></section>
+        <section class="facts"><div class="shell"><ul data-reveal>{facts}</ul></div></section>
         <section class="section approach" id="approach"><div class="shell">
           <div class="section-heading"><p class="eyebrow">{t["whyTag"]}</p><h2>{t["whyHeading"]}</h2>
           <p class="lead section-lead">{t["whyCopy"]}</p></div><div class="values">{value_cards()}</div>
         </div></section>
         <section id="about" class="about-band" tabindex="-1"><div class="shell about-grid"><div><p class="eyebrow">{t["aboutTag"]}</p><h2>{t["aboutHeading"]}</h2></div>
-          <div><p>{t["aboutCopy"]}</p><p>{t["aboutExtra"]}</p>{button("placement", WHATSAPP, "wa", "white")}</div></div></section>
+          <div><p>{t["aboutCopy"]}</p><p>{t["aboutExtra"]}</p>{consultation()}</div></div></section>
         {visit()}
         <section id="faq" class="section faq-section" tabindex="-1"><div class="shell faq-grid">
           <div><p class="eyebrow">{t["faqTag"]}</p><h2>{t["faqHeading"]}</h2></div><div class="questions">{faq()}</div>
-        </div></section>{contact_cta()}'''
+        </div></section>
+        <section id="get-started" class="section lead-section" tabindex="-1" aria-labelledby="lead-heading">
+          <div class="shell">
+            <div class="section-heading"><h2 id="lead-heading">{t["leadHeading"]}</h2>
+              <p class="lead section-lead">{t["leadCopy"]}</p>
+              <a class="text-link lead-alternative" href="{WHATSAPP}">{icon("wa")}{t["leadWhatsApp"]}</a>
+            </div>
+            <div class="lead-card" data-frame-title="{t["leadFormTitle"]}">
+{LEAD_FORM_EMBED}
+            </div>
+          </div>
+        </section>{contact_cta()}'''
     elif page == "contact":
         body = f'''{intro("contactTag", "contactHeading", "contactCopy")}
           <section class="section inquiry" id="inquiry"><div class="shell inquiry-grid">
             <div>{button("whatsapp", WHATSAPP, "wa")}<div class="contact-lines">
             <a href="tel:{PHONE[0][1]}">{icon("phone")}<bdi>{PHONE[0][0]}</bdi></a>
             <a href="mailto:{EMAIL}">{icon("mail")}<bdi>{EMAIL}</bdi></a>
-            <a href="#visit">{icon("pin")}{t["locationsLink"]}</a></div></div>
+            <a href="#visit">{icon("pin")}{t["locationsLink"]}</a></div>{socials()}</div>
             <div class="form-card"><h2>{t["messageHeading"]}</h2>
               <form data-email="{EMAIL}" data-subject="{t["emailSubject"]}" data-success="{t["emailReady"]}">
                 <label for="name">{t["name"]}</label><input id="name" name="name" autocomplete="name" required maxlength="120">
@@ -214,7 +258,8 @@ def render(language, page, origin):
     image = f"{origin}/assets/berlin.webp" if origin else f"{assets}berlin.webp"
     schema = {"@context": "https://schema.org", "@type": "EducationalOrganization",
               "name": "Iben Sena Language Institute", "alternateName": "معهد ابن سينا للغات",
-              "telephone": PHONE[0][1], "email": EMAIL, "sameAs": [FACEBOOK],
+              "telephone": PHONE[0][1], "email": EMAIL, "foundingDate": "2007",
+              "sameAs": [url for _, _, url in SOCIAL_LINKS],
               "address": {"@type": "PostalAddress", "streetAddress": t["address"],
                           "addressLocality": t["city"], "addressCountry": "SY"},
               "location": [{"@type": "Place", "name": t[branch["name"]],
@@ -254,7 +299,7 @@ def render(language, page, origin):
   <header class="site-header"><div class="shell header-inner">
     {brand()}
     <nav class="desktop-nav" aria-label="{t["menu"]}">{nav_items(NAV_ITEMS[:-1])}</nav>
-    <div class="header-controls">{language_switch}{button("start", href("contact"), style="header-cta")}
+    <div class="header-controls">{language_switch}{consultation("header-cta")}
       <details class="mobile-menu"><summary aria-label="{t["menu"]}">{icon("menu")}</summary>
         <nav aria-label="{t["menu"]}">{nav_items(NAV_ITEMS[:-1])}</nav>
       </details>
@@ -264,7 +309,7 @@ def render(language, page, origin):
   <footer class="footer"><div class="shell">
     <div class="footer-top"><div>{brand()}<p>{t["footerCopy"]}</p></div>
       <nav aria-label="{t["menu"]}">{nav_items(NAV_ITEMS[1:])}</nav>
-      <a class="social" href="{FACEBOOK}" aria-label="{t["social"]}"><span aria-hidden="true">f</span>{t["follow"]}</a>
+      {socials()}
     </div>
     <div class="footer-bottom"><span>© <span data-year>2026</span> {t["brand"]}</span><a dir="ltr" href="mailto:{EMAIL}">{EMAIL}</a></div>
   </div></footer>
